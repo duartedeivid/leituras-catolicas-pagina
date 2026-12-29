@@ -114,33 +114,35 @@ section:has(+ .arco) { padding-bottom: calc(var(--vao) + var(--arco)); }
   .numeros dt { font-size: clamp(3rem, 6.4vw, 5.4rem); }
   .abertura .fecho { text-align: center; margin-inline: auto; }
 }
-/* ───────────── Os santos falam destes livros ───────────── */
-.ditos { display: grid; gap: 88px; }
-.ditos li { display: grid; grid-template-columns: minmax(0, 1fr) 136px; gap: 14px 18px; align-items: center; }
-.ditos blockquote { grid-column: 1 / -1; font: 500 italic clamp(1.5rem, 2.7vw, 2.25rem)/1.16 var(--titulo); text-wrap: pretty; }
-.medalhao { position: relative; aspect-ratio: 1; }
-.ditos .medalhao { grid-column: 1; grid-row: 2; width: 92px; align-self: end; }
-.ditos .quem { grid-column: 1; grid-row: 3; align-self: start; }
-.ditos .vulto { grid-column: 2; grid-row: 2 / 4; }
-.ditos .capa i { display: none; }
-.medalhao .rosto { position: absolute; inset: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; }
-.medalhao .aro { position: absolute; inset: 0; width: 100%; height: 100%; }
-.quem { font-size: 0.95rem; line-height: 1.35; }
-.quem b { display: block; font: 600 1.3rem/1.1 var(--titulo); margin-bottom: 3px; }
-.ditos .vulto { padding: 0 14% 0 0; }
+/* ───────────── Os santos falam destes livros ─────────────
+   Cada testemunho mostra quem leu, o livro e quem o escreveu.
+   Enquanto a página rola, o livro vai do autor (à direita) para as mãos de quem o leu (à esquerda). */
+.ditos { display: grid; gap: 92px; }
+.ditos li { display: grid; gap: 28px; }
+.medalhao { position: relative; }
+.medalhao::before { content: ''; display: block; aspect-ratio: 1; }
+.medalhao .rosto { position: absolute; top: 0; left: 17%; width: 66%; aspect-ratio: 1; margin-top: 17%; border-radius: 50%; object-fit: cover; }
+.medalhao .aro { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+.medalhao figcaption { margin-top: 6px; font-size: 0.8rem; line-height: 1.22; text-align: center; text-wrap: balance; min-height: 2.44em; }
+.mao { --t: clamp(0, calc(var(--d, 0) / 0.3), 1); --forca: 0px; display: grid; grid-template-columns: 37% minmax(0, 1fr) 24%; align-items: end; max-width: 480px; }
+.mao .leitor { grid-column: 1; grid-row: 1; }
+.mao .autor { grid-column: 3; grid-row: 1; }
+.viaja { grid-column: 2; grid-row: 1; width: 84%; margin-left: -8%; margin-bottom: calc(0.8rem * 2.44 + 6px); z-index: 1; transform: translate3d(calc(var(--t) * 54%), 0, 0) rotate(calc(var(--t) * 5deg)); will-change: transform; }
+.mao .vulto { padding: 0 14% 0 0; }
+.voz { display: grid; gap: 14px; justify-items: start; }
+.voz h3 { --i: 1; font-size: clamp(1.56rem, 2.5vw, 2.15rem); line-height: 1.06; max-width: 17em; }
+.voz blockquote { --i: 2; font: 500 italic clamp(1.3rem, 1.9vw, 1.62rem)/1.24 var(--titulo); text-wrap: pretty; max-width: 27em; }
+.seculo { font: 500 italic 1.16rem/1 var(--titulo); color: var(--rubrica); }
+.quem { --i: 3; font-size: 0.92rem; line-height: 1.35; opacity: 0.72; }
 .prova .fecho { margin-top: 88px; font: 600 clamp(1.5rem, 3.4vw, 2.6rem)/1.08 var(--titulo); letter-spacing: -0.012em; max-width: 19em; text-wrap: balance; }
 @media (min-width: 900px) {
-  .ditos { gap: 128px; }
-  .ditos li { grid-template-columns: 168px 1fr 210px; grid-template-rows: auto auto; gap: 26px 56px; }
-  .ditos blockquote { grid-column: 2; grid-row: 1; align-self: end; }
-  .ditos .medalhao { grid-column: 1; grid-row: 1 / 3; width: auto; align-self: center; }
-  .ditos .capa i { display: block; }
-  .ditos .quem { grid-column: 2; grid-row: 2; align-self: start; }
-  .ditos .vulto { grid-column: 3; grid-row: 1 / 3; }
-  .ditos li:nth-child(even) { grid-template-columns: 210px 1fr 168px; }
-  .ditos li:nth-child(even) .medalhao { grid-column: 3; }
-  .ditos li:nth-child(even) .vulto { grid-column: 1; }
-  .prova .fecho { margin-top: 136px; margin-left: 224px; }
+  .ditos { gap: 120px; }
+  .ditos li { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 88px; align-items: center; }
+  .ditos li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
+  .ditos li:nth-child(even) .mao { order: 2; }
+  .ditos li:nth-child(even) .voz { justify-self: end; }
+  .voz { gap: 18px; }
+  .prova .fecho { margin-top: 136px; }
 }
 
 /* ───────────── O livro: capa gerada, título composto por cima, miolo e lombada em 3D ───────────── */
@@ -171,13 +173,19 @@ section:has(+ .arco) { padding-bottom: calc(var(--vao) + var(--arco)); }
 .trilho h4 { font-size: 1.36rem; line-height: 1.08; letter-spacing: -0.01em; }
 .trilho .rotulo p { font-size: 0.93rem; line-height: 1.45; opacity: 0.84; margin-top: 8px; }
 @media (min-width: 1000px) {
-  .arraste { display: none; }
   .trilho > li { width: clamp(220px, 33vh, 310px); }
   .trilho { padding-inline: var(--m); }
-  /* A nave: a fila anda de lado enquanto a página rola. */
-  html.cenas .nave { --p: 0; height: calc(100vh + var(--extra, 0px)); }
-  html.cenas .nave-palco { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: 64px; }
+}
+/* A nave: a fila anda de lado enquanto a página rola, no computador e no celular. Em tela baixa demais, a fila volta a ser arrastada com o dedo. */
+@media (min-height: 620px) {
+  html.cenas .arraste { display: none; }
+  html.cenas .nave { --p: 0; height: calc(100svh + var(--extra, 0px)); }
+  html.cenas .nave-palco { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: 64px; }
   html.cenas .trilho { overflow: visible; width: max-content; transform: translate3d(calc(var(--p) * var(--extra, 0px) * -1), 0, 0); will-change: transform; }
+}
+@media (min-height: 620px) and (max-width: 999px) {
+  /* No celular, cada livro vira de frente ao passar pelo meio da tela. */
+  html.cenas .trilho .livro { transform: rotateY(var(--gira, -23deg)) scale(var(--cresce, 1)); transition: none; }
 }
 
 .ineditas { margin-top: clamp(40px, 6vw, 72px); padding: calc(var(--arco) * 0.5 + 56px) 0 var(--vao); position: relative; text-align: center; border-radius: 50% 50% 0 0 / var(--arco) var(--arco) 0 0; }
@@ -210,7 +218,8 @@ section:has(+ .arco) { padding-bottom: calc(var(--vao) + var(--arco)); }
   .duas { grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; }
   .duas.vira .fala { order: 2; }
 }
-.biblioteca-app { padding-block: calc(var(--vao) * 0.6) calc(var(--vao) * 0.4); }
+.biblioteca-app { display: grid; justify-items: center; gap: 44px; padding-block: calc(var(--vao) * 0.6) calc(var(--vao) * 0.4); }
+.biblioteca-app .fone { width: min(68%, 290px); }
 
 /* O aparelho, com o vídeo da tela do app. */
 .fone { width: min(68%, 290px); margin-inline: auto; border-radius: 36px; background: #050403; padding: 8px; }
@@ -413,7 +422,7 @@ footer .aviso-legal { margin-top: 26px; font-size: 0.86rem; opacity: 0.66; max-w
 /* No celular, cada livro da fila vira de frente quando passa pelo meio da tela. */
 @supports (animation-timeline: view()) {
   @media (max-width: 999px) and (prefers-reduced-motion: no-preference) {
-    .trilho .livro { animation: vira linear both; animation-timeline: view(inline); }
+    html:not(.cenas) .trilho .livro { animation: vira linear both; animation-timeline: view(inline); }
     @keyframes vira { 0% { transform: rotateY(-42deg) scale(0.92); } 50% { transform: rotateY(-8deg) scale(1); } 100% { transform: rotateY(-30deg) scale(0.94); } }
   }
 }
@@ -444,4 +453,27 @@ footer .aviso-legal { margin-top: 26px; font-size: 0.86rem; opacity: 0.66; max-w
   html.cenas .abertura .numeros dd { margin-top: 12px; max-width: 15em; }
   html.cenas .abertura .numeros > div:nth-child(-n + 2) dd { margin-left: auto; }
   html.cenas .abertura p.fecho { --a: clamp(0, calc((var(--p) - 0.5) / 0.2), 1); position: absolute; inset: 7.5vh 0 auto 0; margin: 0 auto; text-align: center; max-width: 27em; font-size: min(2rem, 3.6vh); opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 3vh), 0); transition: none; }
+}
+
+/* ───────────── A cena da abertura (celular) ─────────────
+   A mesma cena do computador, em pé: o título e o texto sobem e somem, o retábulo vai para o alto da tela,
+   os santos saem pelos lados e os números aparecem embaixo dele. O script mede em --chao onde o retábulo começa. */
+@media (max-width: 799px) and (min-height: 600px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  html.cenas .abertura { height: 250svh; padding-bottom: 0 !important; }
+  html.cenas .abertura .palco { --p: 0; --r: min(100vw, 47svh); --alto: 70px; position: sticky; top: 0; height: 100svh; overflow: hidden; align-content: start; }
+  html.cenas .abertura h1 { --a: clamp(0, calc((var(--p) - 0.02) / 0.16), 1); opacity: calc(1 - var(--a)); transform: translate3d(0, calc(var(--a) * -9svh), 0); }
+  html.cenas .abertura .fala { --a: clamp(0, calc(var(--p) / 0.18), 1); opacity: calc(1 - var(--a)); transform: translate3d(0, calc(var(--a) * -6svh), 0); }
+  html.cenas .abertura.passou .fala, html.cenas .abertura.passou h1 { visibility: hidden; }
+  html.cenas .abertura:not(.fim) .numeros, html.cenas .abertura:not(.fim) p.fecho { visibility: hidden; }
+  html.cenas .abertura .retabulo { --k: clamp(0, calc((var(--p) - 0.06) / 0.44), 1); position: absolute; left: 50%; top: 0; width: var(--r); height: var(--r); margin: 0; overflow: visible; transform: translate3d(-50%, calc(var(--chao, 62svh) + var(--k) * (var(--alto) - var(--chao, 62svh))), 0); }
+  html.cenas .abertura .retabulo .altar { width: 100%; height: 100%; }
+  html.cenas .abertura .retabulo .santo { --a: clamp(0, calc((var(--p) - 0.1) / 0.3), 1); opacity: calc(1 - var(--a)); }
+  html.cenas .abertura .retabulo .santo.a { transform: translate3d(calc(var(--a) * -34vw), 0, 0); }
+  html.cenas .abertura .retabulo .santo.b { transform: translate3d(calc(var(--a) * 34vw), 0, 0); }
+  html.cenas .abertura .numeros { position: absolute; left: var(--m); right: var(--m); top: calc(var(--alto) + var(--r) + 1.4svh); margin: 0; grid-template-columns: 1fr 1fr; gap: min(3.6svh, 34px) 18px; }
+  html.cenas .abertura .numeros > div { --a: clamp(0, calc((var(--p) - 0.5 - var(--i, 0) * 0.04) / 0.18), 1); display: block; opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 5svh), 0); transition: none; }
+  html.cenas .abertura .numeros dt { font-size: min(13vw, 6.6svh); }
+  html.cenas .abertura .numeros dt small { font-size: 1.05rem; }
+  html.cenas .abertura .numeros dd { margin-top: 6px; font-size: 0.92rem; line-height: 1.3; }
+  html.cenas .abertura p.fecho { --a: clamp(0, calc((var(--p) - 0.66) / 0.18), 1); position: absolute; left: var(--m); right: var(--m); bottom: max(18px, 2.6svh); margin: 0; font-size: min(1.24rem, 2.7svh); line-height: 1.18; opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 3svh), 0); transition: none; }
 }

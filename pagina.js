@@ -106,12 +106,22 @@ const cenas = [...document.querySelectorAll('[data-cena]')];
 const derivas = [...document.querySelectorAll('[data-deriva]')];
 const nave = document.querySelector('.nave');
 const abertura = document.querySelector('.abertura');
+const palcoNave = nave && nave.querySelector('.nave-palco');
+const livrosNave = nave ? [...nave.querySelectorAll('.trilho > li')] : [];
+let navePresa = false;
 function medir() {
-  raiz.classList.toggle('cenas', !calmo && innerWidth >= 1000);
+  /* As cenas valem no computador e no celular; o CSS decide em que telas cada uma cabe. */
+  raiz.classList.toggle('cenas', !calmo);
+  if (abertura) {
+    /* No celular, o retábulo começa logo abaixo do texto da abertura. */
+    const palco = abertura.querySelector('.palco'), fala = abertura.querySelector('.fala');
+    palco.style.setProperty('--chao', Math.round(fala.offsetTop + fala.offsetHeight + 14) + 'px');
+  }
   if (!nave) return;
   const trilho = nave.querySelector('.trilho');
   nave.style.setProperty('--extra', '0px');
-  const sobra = raiz.classList.contains('cenas') ? Math.max(0, trilho.scrollWidth - innerWidth) : 0;
+  navePresa = raiz.classList.contains('cenas') && getComputedStyle(palcoNave).position === 'sticky';
+  const sobra = navePresa ? Math.max(0, trilho.scrollWidth - innerWidth) : 0;
   nave.style.setProperty('--extra', sobra + 'px');
 }
 let pedido = 0;
@@ -125,6 +135,16 @@ function quadro() {
     const p = curso > 0 ? Math.min(1, Math.max(0, -r.top / curso)) : 0;
     (c.querySelector('.palco') || c).style.setProperty('--p', p.toFixed(4));
     if (c === abertura) { c.classList.toggle('passou', p > 0.22); c.classList.toggle('fim', p > 0.45); }
+  }
+  /* No celular, com a fila presa, cada livro vira de frente ao passar pelo meio da tela. */
+  if (navePresa && innerWidth < 1000) {
+    const rn = nave.getBoundingClientRect();
+    if (rn.bottom > 0 && rn.top < alto) for (const li of livrosNave) {
+      const r = li.getBoundingClientRect();
+      const v = Math.min(1, Math.abs((r.left + r.width / 2 - innerWidth / 2) / innerWidth));
+      li.style.setProperty('--gira', (-6 - 30 * v).toFixed(1) + 'deg');
+      li.style.setProperty('--cresce', (1 - 0.08 * v).toFixed(3));
+    }
   }
   for (const d of derivas) {
     const r = d.getBoundingClientRect();
