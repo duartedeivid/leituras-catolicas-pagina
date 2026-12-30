@@ -109,29 +109,51 @@ const abertura = document.querySelector('.abertura');
 const palcoNave = nave && nave.querySelector('.nave-palco');
 const livrosNave = nave ? [...nave.querySelectorAll('.trilho > li')] : [];
 let navePresa = false;
+/* A sonda mede a altura da tela com a barra de endereço à mostra (100svh). Essa altura não muda durante a rolagem,
+   e é por ela que as cenas se ligam: assim nada muda de tamanho quando a barra some ou volta. */
+const sonda = document.createElement('div');
+sonda.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+document.body.append(sonda);
+const ALTURA_MINIMA = 620;
+let largura = 0, altura = 0;
 function medir() {
-  /* As cenas valem no computador e no celular; o CSS decide em que telas cada uma cabe. */
+  largura = innerWidth;
+  altura = sonda.offsetHeight;
+  /* As cenas valem no computador e no celular; cada uma se liga só na tela em que cabe. */
   raiz.classList.toggle('cenas', !calmo);
+  raiz.classList.toggle('alta', !calmo && altura >= ALTURA_MINIMA);
+  raiz.classList.toggle('em-pe', altura > largura);
   if (abertura) {
     /* No celular, o retábulo começa logo abaixo do texto da abertura. */
     const palco = abertura.querySelector('.palco'), fala = abertura.querySelector('.fala');
     palco.style.setProperty('--chao', Math.round(fala.offsetTop + fala.offsetHeight + 14) + 'px');
   }
   if (!nave) return;
+  /* A altura da fila nunca é zerada para medir: zerar encolhia a página e fazia a rolagem pular para trás. */
   const trilho = nave.querySelector('.trilho');
-  nave.style.setProperty('--extra', '0px');
   navePresa = raiz.classList.contains('cenas') && getComputedStyle(palcoNave).position === 'sticky';
-  const sobra = navePresa ? Math.max(0, trilho.scrollWidth - innerWidth) : 0;
-  nave.style.setProperty('--extra', sobra + 'px');
+  const sobra = (navePresa ? Math.max(0, trilho.scrollWidth - raiz.clientWidth) : 0) + 'px';
+  if (nave.style.getPropertyValue('--extra') !== sobra) nave.style.setProperty('--extra', sobra);
+  if (navePresa) {
+    /* Em tela baixa, o livro diminui até a fila inteira (título, livro, prateleira e legenda) caber na tela. */
+    const cabeca = nave.querySelector('.c');
+    const n = (el, prop) => parseFloat(getComputedStyle(el)[prop]) || 0;
+    let legenda = 0;
+    for (const li of livrosNave) legenda = Math.max(legenda, li.querySelector('.rotulo').offsetHeight);
+    const resto = n(palcoNave, 'paddingTop') + n(palcoNave, 'paddingBottom') + cabeca.offsetHeight + n(cabeca, 'marginBottom')
+      + n(trilho, 'paddingTop') + n(trilho, 'paddingBottom') + livrosNave[0].querySelector('.tabua').offsetHeight + legenda;
+    const cabe = Math.max(190, Math.floor(altura - resto - 6)) + 'px';
+    if (nave.style.getPropertyValue('--cabe') !== cabe) nave.style.setProperty('--cabe', cabe);
+  }
 }
 let pedido = 0;
 function quadro() {
   pedido = 0;
   topo.classList.toggle('cheio', scrollY > 40);
-  const alto = innerHeight;
+  const alto = innerHeight, palco = altura || alto;
   for (const c of cenas) {
     const r = c.getBoundingClientRect();
-    const curso = r.height - alto;
+    const curso = r.height - palco;
     const p = curso > 0 ? Math.min(1, Math.max(0, -r.top / curso)) : 0;
     (c.querySelector('.palco') || c).style.setProperty('--p', p.toFixed(4));
     if (c === abertura) { c.classList.toggle('passou', p > 0.22); c.classList.toggle('fim', p > 0.45); }
@@ -154,7 +176,10 @@ function quadro() {
 }
 const pedir = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
 addEventListener('scroll', pedir, { passive: true });
-addEventListener('resize', () => { medir(); pedir(); });
+/* No celular, a barra de endereço some e volta durante a rolagem: a largura e a altura da sonda continuam as mesmas, e nada é medido de novo. */
+addEventListener('resize', () => { if (innerWidth !== largura || sonda.offsetHeight !== altura) medir(); pedir(); });
 addEventListener('load', () => { medir(); pedir(); });
+/* Quando as letras chegam, as legendas mudam de altura: a fila é medida de novo. Isso mexe só dentro da tela presa, não na altura da página. */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { medir(); pedir(); });
 medir();
 quadro();

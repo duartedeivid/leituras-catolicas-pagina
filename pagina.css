@@ -176,16 +176,19 @@ section:has(+ .arco) { padding-bottom: calc(var(--vao) + var(--arco)); }
   .trilho > li { width: clamp(220px, 33vh, 310px); }
   .trilho { padding-inline: var(--m); }
 }
-/* A nave: a fila anda de lado enquanto a página rola, no computador e no celular. Em tela baixa demais, a fila volta a ser arrastada com o dedo. */
-@media (min-height: 620px) {
-  html.cenas .arraste { display: none; }
-  html.cenas .nave { --p: 0; height: calc(100svh + var(--extra, 0px)); }
-  html.cenas .nave-palco { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: 64px; }
-  html.cenas .trilho { overflow: visible; width: max-content; transform: translate3d(calc(var(--p) * var(--extra, 0px) * -1), 0, 0); will-change: transform; }
-}
-@media (min-height: 620px) and (max-width: 999px) {
+/* A nave: a fila anda de lado enquanto a página rola, no computador e no celular. Em tela baixa demais, a fila volta a ser arrastada com o dedo.
+   Quem diz se a tela é alta é o script (html.alta), pela altura que não muda quando a barra de endereço do celular some ou volta. */
+html.alta .arraste { display: none; }
+html.alta .nave { --p: 0; height: calc(100svh + var(--extra, 0px)); }
+html.alta .nave-palco { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: 64px; }
+html.alta .trilho { overflow: visible; width: max-content; transform: translate3d(calc(var(--p) * var(--extra, 0px) * -1), 0, 0); will-change: transform; }
+html.alta .nave .c { margin-bottom: 10px; }
+html.alta .trilho { padding-top: 8px; padding-bottom: 10px; }
+/* O script diz em --cabe a altura que sobra para o livro; em tela baixa ele fica menor, e a legenda continua inteira. */
+html.alta .trilho .livro { max-width: calc((var(--cabe, 2000px) - 6px) * 0.617); }
+@media (max-width: 999px) {
   /* No celular, cada livro vira de frente ao passar pelo meio da tela. */
-  html.cenas .trilho .livro { transform: rotateY(var(--gira, -23deg)) scale(var(--cresce, 1)); transition: none; }
+  html.alta .trilho .livro { transform: rotateY(var(--gira, -23deg)) scale(var(--cresce, 1)); transition: none; }
 }
 
 .ineditas { margin-top: clamp(40px, 6vw, 72px); padding: calc(var(--arco) * 0.5 + 56px) 0 var(--vao); position: relative; text-align: center; border-radius: 50% 50% 0 0 / var(--arco) var(--arco) 0 0; }
@@ -310,7 +313,7 @@ dialog .fechar { border: 0; background: var(--tinta); color: var(--folha); borde
 .album .fala { gap: 14px; }
 .esteira-vao { overflow: hidden; margin-inline: calc((100vw - 100%) / -2); }
 .esteira { display: flex; gap: 14px; width: max-content; padding-block: 16px; }
-.esteira img { flex: 0 0 132px; width: 132px; border-radius: 10px; }
+.esteira img { flex: 0 0 132px; width: 132px; height: auto; aspect-ratio: 420 / 632; object-fit: cover; border-radius: 10px; }
 @media (prefers-reduced-motion: no-preference) {
   html.js .esteira { animation: corre 60s linear infinite; }
   html.js .esteira-vao:hover .esteira { animation-play-state: paused; }
@@ -390,7 +393,6 @@ footer { background: var(--noite); padding: 24px 0 48px; overflow-x: clip; }
 footer .nome { font: 600 clamp(3rem, 13.2vw, 12.5rem)/0.86 var(--titulo); letter-spacing: -0.035em; color: var(--ouro); white-space: nowrap; }
 footer nav { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 34px; font-size: 0.95rem; }
 footer nav a { text-underline-offset: 4px; }
-footer .aviso-legal { margin-top: 26px; font-size: 0.86rem; opacity: 0.66; max-width: 44em; }
 
 /* ───────────── Movimento. Só vale com script; sem ele, tudo fica visível. ───────────── */
 @media (prefers-reduced-motion: no-preference) {
@@ -422,7 +424,7 @@ footer .aviso-legal { margin-top: 26px; font-size: 0.86rem; opacity: 0.66; max-w
 /* No celular, cada livro da fila vira de frente quando passa pelo meio da tela. */
 @supports (animation-timeline: view()) {
   @media (max-width: 999px) and (prefers-reduced-motion: no-preference) {
-    html:not(.cenas) .trilho .livro { animation: vira linear both; animation-timeline: view(inline); }
+    html:not(.alta) .trilho .livro { animation: vira linear both; animation-timeline: view(inline); }
     @keyframes vira { 0% { transform: rotateY(-42deg) scale(0.92); } 50% { transform: rotateY(-8deg) scale(1); } 100% { transform: rotateY(-30deg) scale(0.94); } }
   }
 }
@@ -458,22 +460,22 @@ footer .aviso-legal { margin-top: 26px; font-size: 0.86rem; opacity: 0.66; max-w
 /* ───────────── A cena da abertura (celular) ─────────────
    A mesma cena do computador, em pé: o título e o texto sobem e somem, o retábulo vai para o alto da tela,
    os santos saem pelos lados e os números aparecem embaixo dele. O script mede em --chao onde o retábulo começa. */
-@media (max-width: 799px) and (min-height: 600px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
-  html.cenas .abertura { height: 250svh; padding-bottom: 0 !important; }
-  html.cenas .abertura .palco { --p: 0; --r: min(100vw, 47svh); --alto: 70px; position: sticky; top: 0; height: 100svh; overflow: hidden; align-content: start; }
-  html.cenas .abertura h1 { --a: clamp(0, calc((var(--p) - 0.02) / 0.16), 1); opacity: calc(1 - var(--a)); transform: translate3d(0, calc(var(--a) * -9svh), 0); }
-  html.cenas .abertura .fala { --a: clamp(0, calc(var(--p) / 0.18), 1); opacity: calc(1 - var(--a)); transform: translate3d(0, calc(var(--a) * -6svh), 0); }
-  html.cenas .abertura.passou .fala, html.cenas .abertura.passou h1 { visibility: hidden; }
-  html.cenas .abertura:not(.fim) .numeros, html.cenas .abertura:not(.fim) p.fecho { visibility: hidden; }
-  html.cenas .abertura .retabulo { --k: clamp(0, calc((var(--p) - 0.06) / 0.44), 1); position: absolute; left: 50%; top: 0; width: var(--r); height: var(--r); margin: 0; overflow: visible; transform: translate3d(-50%, calc(var(--chao, 62svh) + var(--k) * (var(--alto) - var(--chao, 62svh))), 0); }
-  html.cenas .abertura .retabulo .altar { width: 100%; height: 100%; }
-  html.cenas .abertura .retabulo .santo { --a: clamp(0, calc((var(--p) - 0.1) / 0.3), 1); opacity: calc(1 - var(--a)); }
-  html.cenas .abertura .retabulo .santo.a { transform: translate3d(calc(var(--a) * -34vw), 0, 0); }
-  html.cenas .abertura .retabulo .santo.b { transform: translate3d(calc(var(--a) * 34vw), 0, 0); }
-  html.cenas .abertura .numeros { position: absolute; left: var(--m); right: var(--m); top: calc(var(--alto) + var(--r) + 1.4svh); margin: 0; grid-template-columns: 1fr 1fr; gap: min(3.6svh, 34px) 18px; }
-  html.cenas .abertura .numeros > div { --a: clamp(0, calc((var(--p) - 0.5 - var(--i, 0) * 0.04) / 0.18), 1); display: block; opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 5svh), 0); transition: none; }
-  html.cenas .abertura .numeros dt { font-size: min(13vw, 6.6svh); }
-  html.cenas .abertura .numeros dt small { font-size: 1.05rem; }
-  html.cenas .abertura .numeros dd { margin-top: 6px; font-size: 0.92rem; line-height: 1.3; }
-  html.cenas .abertura p.fecho { --a: clamp(0, calc((var(--p) - 0.66) / 0.18), 1); position: absolute; left: var(--m); right: var(--m); bottom: max(18px, 2.6svh); margin: 0; font-size: min(1.24rem, 2.7svh); line-height: 1.18; opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 3svh), 0); transition: none; }
+@media (max-width: 799px) and (prefers-reduced-motion: no-preference) {
+  html.alta.em-pe .abertura { height: 250svh; padding-bottom: 0 !important; }
+  html.alta.em-pe .abertura .palco { --p: 0; --r: min(100vw, 47svh); --alto: 70px; position: sticky; top: 0; height: 100svh; overflow: hidden; align-content: start; }
+  html.alta.em-pe .abertura h1 { --a: clamp(0, calc((var(--p) - 0.02) / 0.16), 1); opacity: calc(1 - var(--a)); transform: translate3d(0, calc(var(--a) * -9svh), 0); }
+  html.alta.em-pe .abertura .fala { --a: clamp(0, calc(var(--p) / 0.18), 1); opacity: calc(1 - var(--a)); transform: translate3d(0, calc(var(--a) * -6svh), 0); }
+  html.alta.em-pe .abertura.passou .fala, html.alta.em-pe .abertura.passou h1 { visibility: hidden; }
+  html.alta.em-pe .abertura:not(.fim) .numeros, html.alta.em-pe .abertura:not(.fim) p.fecho { visibility: hidden; }
+  html.alta.em-pe .abertura .retabulo { --k: clamp(0, calc((var(--p) - 0.06) / 0.44), 1); position: absolute; left: 50%; top: 0; width: var(--r); height: var(--r); margin: 0; overflow: visible; transform: translate3d(-50%, calc(var(--chao, 62svh) + var(--k) * (var(--alto) - var(--chao, 62svh))), 0); }
+  html.alta.em-pe .abertura .retabulo .altar { width: 100%; height: 100%; }
+  html.alta.em-pe .abertura .retabulo .santo { --a: clamp(0, calc((var(--p) - 0.1) / 0.3), 1); opacity: calc(1 - var(--a)); }
+  html.alta.em-pe .abertura .retabulo .santo.a { transform: translate3d(calc(var(--a) * -34vw), 0, 0); }
+  html.alta.em-pe .abertura .retabulo .santo.b { transform: translate3d(calc(var(--a) * 34vw), 0, 0); }
+  html.alta.em-pe .abertura .numeros { position: absolute; left: var(--m); right: var(--m); top: calc(var(--alto) + var(--r) + 1.4svh); margin: 0; grid-template-columns: 1fr 1fr; gap: min(3.6svh, 34px) 18px; }
+  html.alta.em-pe .abertura .numeros > div { --a: clamp(0, calc((var(--p) - 0.5 - var(--i, 0) * 0.04) / 0.18), 1); display: block; opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 5svh), 0); transition: none; }
+  html.alta.em-pe .abertura .numeros dt { font-size: min(13vw, 6.6svh); }
+  html.alta.em-pe .abertura .numeros dt small { font-size: 1.05rem; }
+  html.alta.em-pe .abertura .numeros dd { margin-top: 6px; font-size: 0.92rem; line-height: 1.3; }
+  html.alta.em-pe .abertura p.fecho { --a: clamp(0, calc((var(--p) - 0.66) / 0.18), 1); position: absolute; left: var(--m); right: var(--m); bottom: max(18px, 2.6svh); margin: 0; font-size: min(1.24rem, 2.7svh); line-height: 1.18; opacity: var(--a); transform: translate3d(0, calc((1 - var(--a)) * 3svh), 0); transition: none; }
 }
